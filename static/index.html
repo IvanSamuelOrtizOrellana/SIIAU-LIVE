@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIIAU Terminal</title>
+<style>
+:root{--bg:#000;--panel:#121417;--linea:#2a2e33;--txt:#d7dade;--ambar:#ffb000;--verde:#39ff14;--rojo:#ff3b30}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 "IBM Plex Mono",Consolas,Menlo,monospace}
+.cinta{overflow:hidden;white-space:nowrap;border-bottom:2px solid var(--ambar);padding:6px 0;font-size:15px}
+#ticker{display:inline-block;animation:correr 40s linear infinite}
+.cinta:hover #ticker{animation-play-state:paused}
+#ticker span{margin-right:36px}
+@keyframes correr{to{transform:translateX(-50%)}}
+header,.filtros{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 14px}
+header h1{font-size:18px;color:var(--ambar);margin:0 auto 0 0}
+.chip{border:1px solid currentColor;padding:1px 8px}
+.filtros{background:var(--panel)}
+input[type=search]{flex:1;min-width:220px;background:#000;color:var(--ambar);border:1px solid var(--linea);padding:7px;font:inherit}
+button{background:#000;color:var(--ambar);border:1px solid var(--ambar);padding:5px 12px;font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ambar)}
+#aviso{background:var(--verde);color:#000;font-weight:700;padding:8px 14px}
+#errores{color:var(--ambar);padding:0 14px}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:var(--ambar);text-align:left;font-weight:400;border-bottom:1px solid var(--ambar)}
+th,td{padding:5px 9px;white-space:nowrap}
+td{border-bottom:1px solid var(--linea)}
+td.largo{white-space:normal;min-width:170px}
+tbody tr:hover{background:var(--panel)}
+.num{text-align:right;font-size:15px;font-weight:700}
+.sube{color:var(--verde)}.baja{color:var(--rojo)}.plano{color:var(--ambar)}
+.star{border:0;padding:0 4px;font-size:18px}
+tr.flash{animation:flash .7s steps(2,start) infinite}
+@keyframes flash{to{background:#0f4d08}}
+@media(prefers-reduced-motion:reduce){#ticker{animation:none}tr.flash{animation:none;background:#0f4d08}}
+[hidden]{display:none!important}
+.favbtn{font-size:15px;font-weight:700;padding:8px 18px;border-width:2px}
+.favbtn[aria-pressed=true]{background:var(--ambar);color:#000}
+#cats{gap:8px}
+.cat{padding:2px 10px;color:#777;border-color:#444}
+.cat[aria-pressed=true]{color:var(--verde);border-color:var(--verde)}
+#pruebas{border:1px dashed var(--ambar)}
+#torneo{margin:10px 14px;border:1px solid #2f6bff;background:#05070f;padding:8px}
+#torneo summary{cursor:pointer;color:#6aa0ff;font-weight:700}
+#marcador{float:right;color:var(--ambar)}
+#cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.carta{display:flex;flex-direction:column;gap:2px;padding:8px;border:2px solid;position:relative}
+.carta.vivo{border-color:#ffd24a;box-shadow:0 0 14px #2f6bff,inset 0 0 12px #2f6bff55}
+.carta.muerto{border-color:#444;background:#111;filter:none;opacity:1}
+.carta.muerto::after{content:"ELIMINADO";position:absolute;top:30%;left:12%;transform:rotate(-14deg);color:var(--rojo);border:3px solid var(--rojo);padding:0 8px;font-size:22px;font-weight:700;text-decoration:line-through}
+.carta.ultra{animation:aura 1s ease-in-out infinite alternate}
+@keyframes aura{to{box-shadow:0 0 30px 6px #fff,inset 0 0 18px #ffd24a}}
+.carta em{color:#fff;font-style:normal;font-weight:700}
+.barra{height:8px;background:#222}.barra i{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#ffd24a)}
+#juegos{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#000e;border:8px double #c9a227;box-shadow:inset 0 0 120px #800;cursor:pointer}
+#juegos h2{font-size:clamp(28px,6vw,64px);color:#c9a227;margin:0;letter-spacing:.1em}
+#juegos h3{color:var(--rojo);font-size:clamp(16px,3vw,28px);margin:6px 0 24px}
+#juegos p{font-size:18px}
+#juegos.sale{animation:fuera 1s forwards}
+@keyframes fuera{to{opacity:0}}
+#ds{position:sticky;top:0;z-index:60;background:#2a0000;border:3px solid var(--rojo);text-align:center;padding:14px}
+#ds h2{margin:0;color:#fff;font-size:clamp(20px,4vw,40px)}
+body.alerta::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:55;box-shadow:inset 0 0 180px 50px #f00;animation:pulso 1.2s ease-in-out infinite alternate}
+@keyframes pulso{from{opacity:.2}to{opacity:1}}
+body.shake{animation:shake .8s}
+@keyframes shake{0%{filter:brightness(4)}15%{transform:translate(-12px,8px)}30%{transform:translate(10px,-10px)}45%{transform:translate(-8px,-6px)}60%{transform:translate(6px,8px)}100%{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){body.shake,body.alerta::before,.carta.ultra{animation:none}}
+.simchip{background:var(--rojo);color:#000;font-weight:700;animation:parpadeo .8s steps(2,start) infinite}
+@keyframes parpadeo{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.simchip{animation:none}}
+.carta.muerto{border-color:#444;background:#111}
+.carta.muerto>:not(.bd){filter:grayscale(1);opacity:.5}
+.bd{position:absolute;top:6px;right:6px;font-size:11px;font-weight:700;padding:1px 6px;border:1px solid}
+.bd.ok{color:#ffd24a;border-color:var(--verde)}
+.bd.poca{color:#ff9d00;border-color:#ff9d00;animation:suave 1.6s ease-in-out infinite alternate}
+.bd.sin{color:#fff;background:var(--rojo);border-color:var(--rojo)}
+@keyframes suave{to{opacity:.4}}
+#purga{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:repeating-linear-gradient(0deg,#000 0 3px,#150000 3px 6px);border:10px solid #fff;animation:borde .6s steps(2,start) infinite}
+@keyframes borde{to{border-color:var(--rojo)}}
+#purga h2{font-size:clamp(26px,6vw,72px);color:var(--rojo);margin:6px 0;letter-spacing:.08em}
+#purga h3{font-size:clamp(16px,3vw,30px);margin:0 0 18px}
+#purga .nombres{font-size:clamp(34px,9vw,120px);font-weight:700;color:#fff;line-height:1.1}
+#purga .hora{font-size:clamp(24px,5vw,56px);color:var(--ambar)}
+#preaviso{background:#ff9d00;color:#000;font-weight:700;padding:10px 14px;text-align:center}
+#purgacont{color:#8a8f96;font-size:12px}
+@media(prefers-reduced-motion:reduce){#purga,.bd.poca{animation:none}}
+</style>
+</head>
+<body>
+<div id="ds" hidden role="alert"><h2>ALERTA CRÍTICA · SIIAU DESTRUIDO / SIN RESPUESTA</h2><p id="ds-detalle"></p><button id="silenciar">Silenciar alarma</button></div>
+<div class="cinta" aria-label="Cambios recientes"><div id="ticker">Esperando cambios de cupo…</div></div>
+<header>
+  <h1>CUCEI · Cupos <span id="ciclo"></span></h1>
+  <span id="fuente" class="chip plano">Conectando…</span>
+  <span id="hora">Sin datos</span>
+  <span id="salud"></span><span id="purgacont"></span>
+  <button id="sonido">Activar sonido</button><button id="btnp">Pruebas</button>
+</header>
+<div id="preaviso" hidden role="alert"></div>
+<div id="aviso" role="alert" hidden></div>
+<div class="filtros">
+  <input id="buscar" type="search" placeholder="Buscar clave, materia, profesor o NRC" aria-label="Buscar">
+  <label><input type="checkbox" id="disp"> Solo disponibles</label>
+  <button id="fav" class="favbtn" aria-pressed="false">★ SOLO FAVORITOS</button>
+</div>
+<div id="cats" class="filtros" aria-label="Categorías"></div>
+<div id="pruebas" class="filtros" hidden>Probar:
+<button data-t="dano">Daño</button><button data-t="moneda">Moneda</button><button data-t="canon">Cañonazo</button><button data-t="ultra">Ultra Instinto</button><button data-t="peligro">Peligro</button><button data-t="purga">Probar Purga</button><button data-t="pre">Probar Pre-aviso</button><button data-t="ds">Death Star on/off</button><button data-t="sim" id="btnsim">Simulacro Registro (OFF)</button></div>
+<div id="errores"></div>
+<details id="torneo" open hidden><summary>TORNEO DEL PODER · SUPERVIVENCIA DE FAVORITOS <span id="marcador"></span></summary><div id="cartas"></div></details>
+<div class="tabla"><table>
+<thead><tr><th>★</th><th>NRC</th><th>Clave</th><th>Materia</th><th>Sec</th><th>Profesor</th><th>Horario</th><th>Disp/Cupo</th><th>Tendencia</th><th>Historial</th></tr></thead>
+<tbody id="filas"></tbody>
+</table></div>
+<div id="juegos" hidden role="alertdialog" aria-label="Favorito eliminado"></div>
+<div id="purga" hidden role="alertdialog" aria-label="Turno de registro"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const norm = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const signo = d => d > 0 ? `▲ +${d}` : `▼ ${d}`;
+let secciones = [], favs = new Set(), previos = {}, flash = {}, audio = null, claveTicker = "", espera = 1000, soloFav = false, catsOff = new Set(), claveCats = "", rojo = false, silenciada = false, sir = null, tJ, tA, tWS = null;
+
+function nota(f0, f1, t, dur, tipo, vol) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+}
+const tocar = (d, fn) => { if (audio) { audio.resume(); fn(audio.currentTime + d); } };
+const sonDano = (d = 0) => tocar(d, t => { nota(330, 110, t, .35, "sawtooth", .15); nota(220, 70, t + .3, .5, "sawtooth", .15); });
+const sonMoneda = (d = 0) => tocar(d, t => { nota(988, 988, t, .09, "square", .1); nota(1319, 1319, t + .09, .4, "square", .1); });
+const sonFanfarria = () => tocar(0, t => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, f, t + i * .14, i > 4 ? .6 : .16, "square", .12)));
+const sonCanon = () => tocar(0, t => [0, .9, 1.8].forEach((d, i) => {
+  nota(110, 28, t + d, 1.4, "sine", .6 / (i + 1));
+  const n = audio.createBufferSource(), b = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+  b.getChannelData(0).forEach((_, k, x) => x[k] = Math.random() * 2 - 1);
+  const lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = "lowpass"; lp.frequency.value = 500 / (i + 1);
+  g.gain.setValueAtTime(.8 / (i + 1), t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + 1);
+  n.buffer = b; n.connect(lp).connect(g).connect(audio.destination); n.start(t + d);
+}));
+function sirenaSynth(on) {
+  if (!on) { sir?.stop(); sir = null; return; }
+  if (!audio || sir) return;
+  audio.resume();
+  const o = audio.createOscillator(), l = audio.createOscillator(), lg = audio.createGain(), g = audio.createGain(), f = audio.createBiquadFilter();
+  o.type = "sawtooth"; o.frequency.value = 140; l.frequency.value = .7; lg.gain.value = 60;
+  f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .12;
+  l.connect(lg).connect(o.frequency); o.connect(f).connect(g).connect(audio.destination); o.start(); l.start();
+  sir = { stop() { g.gain.setTargetAtTime(0, audio.currentTime, .05); setTimeout(() => { o.stop(); l.stop(); }, 300); } };
+}
+$("sonido").onclick = () => {
+  audio ??= new AudioContext(); sonMoneda(); $("sonido").textContent = "Sonido activo (probar)";
+  if (rojo && !silenciada) sirena(true);
+};
+function alertaRoja(on, detalle) {
+  if (on) $("ds-detalle").textContent = detalle;
+  if (on === rojo) return;
+  rojo = on; document.body.classList.toggle("alerta", on); $("ds").hidden = !on;
+  if (on) {
+    document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 800);
+    silenciada = false; sirena(true);
+  } else sirena(false);
+}
+$("silenciar").onclick = () => { silenciada = true; sirena(false); };
+const cerrarJ = () => { clearTimeout(tJ); $("juegos").hidden = true; $("juegos").classList.remove("sale"); };
+$("juegos").onclick = cerrarJ;
+function juegos(lista) {
+  $("juegos").innerHTML = "<h2>CAÍDO EN COMBATE</h2><h3>TRIBUTO ELIMINADO</h3>" + lista.map(c =>
+    `<p><b>${esc(c.materia)}</b><br>Sección ${esc(c.seccion)} · NRC ${esc(c.nrc)}<br>${esc(c.profesor)}</p>`).join("");
+  $("juegos").classList.remove("sale"); $("juegos").hidden = false;
+  clearTimeout(tJ);
+  tJ = setTimeout(() => { $("juegos").classList.add("sale"); tJ = setTimeout(cerrarJ, 1000); }, 7000);
+}
+function aviso(txt) {
+  $("aviso").textContent = txt; $("aviso").hidden = false;
+  clearTimeout(tA); tA = setTimeout(() => $("aviso").hidden = true, 30500);
+}
+let turnos = [], pTest = 0, pruebaPre = 0, tP;
+const SONIDOS = {  // [archivos, segundos máx, fallback sintetizado]
+  sube: [["click-nice.mp3", "lets-go-meme_m93gdas.mp3", "levelupminecraft.mp3", "zelda-item.mp3"], 2.5, () => sonMoneda()],
+  dano: [["steve-old-hurt-sound_3cQdSVW.mp3", "roblox-death-sound_ytkBL7X.mp3"], 2, () => sonDano()],
+  peligro: [["creeper-explosion.mp3", "oh-my-god-meme.mp3", "undertakers-bell_2UwFCIe.mp3"], 3, () => sonDano()],
+  muerte: [["gta-v-death-sound-effect-102.mp3", "lego-yoda-death-sound-effect.mp3", "call-of-duty-zombies-teddy-bear-laugh.mp3"], 4, () => sonCanon()],
+  revive: [["ultra-instinct-theme-official-version-audiotrimmer.mp3", "huss-huss-huss-phonk.mp3"], 4.5, () => sonFanfarria()],
+  sirena: [["death-star-siren-lc.mp3"], 5, () => { sirenaSynth(true); setTimeout(() => sirenaSynth(false), 5000); }],
+  purga: [["purge_siren.mp3"], 7, () => sonCanon()],
+  preaviso: [["gta-6-ringtone.mp3"], 4, () => sonMoneda()],
+};
+const act = {};
+function parar(cat) {
+  const x = act[cat]; if (!x) return;
+  clearTimeout(x.t); clearInterval(x.i); x.a.pause(); delete act[cat];
+}
+function sonar(cat) {
+  if (!audio) return;
+  const [files, max, fb] = SONIDOS[cat];
+  parar(cat);  // no se empalman clips de la misma categoría
+  const a = new Audio("/sounds/" + files[cat === "revive" && Math.random() < .7 ? 0 : rnd(files.length)]), x = act[cat] = { a };
+  let fallo = false;
+  const falla = () => { if (fallo || act[cat] !== x) return; fallo = true; parar(cat); fb(); };
+  a.onerror = falla;
+  a.play().catch(e => e.name !== "NotAllowedError" && falla());
+  x.t = setTimeout(() => {  // fade-out de los últimos 0.4 s
+    x.i = setInterval(() => { a.volume = Math.max(0, a.volume - .125); if (!a.volume) parar(cat); }, 50);
+  }, (max - .4) * 1000);
+}
+function sirena(on) { if (on) sonar("sirena"); else { parar("sirena"); sirenaSynth(false); } }
+const badge = n => n > 3 ? '<span class="bd ok">♥ CON VIDA</span>' : n >= 1 ? '<span class="bd poca">⚠ POCA VIDA</span>' : '<span class="bd sin">💀 SIN VIDA</span>';
+
+function reaccionar(evs, forzar) {
+  const f = evs.filter(c => forzar || favs.has(c.nrc));
+  const muertos = f.filter(c => c.murio), vivos = f.filter(c => c.reabierto);
+  if (muertos.length) juegos(muertos);
+  if (vivos.length) {
+    vivos.forEach(c => flash[c.nrc] = Date.now() + 30000);
+    aviso("ULTRA INSTINTO · REVIVIÓ: " + vivos.map(c => `${c.clave} ${c.seccion} NRC ${c.nrc} (${c.disponible})`).join(", "));
+    pintar(); setTimeout(pintar, 30500);
+  }
+  const bajas = f.filter(c => c.delta < 0 && !c.murio);
+  const cats = [muertos.length && "muerte", vivos.length && "revive",
+    bajas.some(c => c.disponible <= 3 || c.delta <= -4) && "peligro",
+    bajas.some(c => c.disponible > 3 && c.delta > -4) && "dano",
+    f.some(c => c.delta > 0 && !c.reabierto) && "sube"].filter(Boolean).slice(0, 2);
+  cats.forEach((c, i) => setTimeout(() => sonar(c), i * 1500));
+}
+
+// --- La Purga: turnos de registro (hora local del navegador) ---
+const disp = new Set(), hoy = () => new Date().toLocaleDateString("sv");
+const ya = k => { try { return disp.has(k) || localStorage.getItem(k) === "1"; } catch { return disp.has(k); } };
+const marcar = k => { disp.add(k); try { localStorage.setItem(k, "1"); } catch {} };
+const msHasta = t => { const [h, m] = t.hora.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); return d - Date.now(); };
+const nombres = t => t.nombres.join(" · ");
+const cerrarP = () => { clearTimeout(tP); $("purga").hidden = true; parar("purga"); };
+$("purga").onclick = cerrarP;
+function purga(t) {
+  $("purga").innerHTML = `<small>TRANSMISIÓN DE EMERGENCIA · ALERTA DE REGISTRO</small><h2>INICIA LA PURGA DE REGISTRO</h2><h3>ES TURNO DE AGENDAR:</h3><div class="nombres">${esc(nombres(t).toUpperCase())}</div><div class="hora">${esc(t.hora)}</div><small>✕ Clic para cerrar y silenciar</small>`;
+  $("purga").hidden = false; sonar("purga"); clearTimeout(tP); tP = setTimeout(cerrarP, 12000);
+}
+function probarPurga() { const l = turnos.length ? turnos : [{ hora: "12:00", nombres: ["Nombre Demo"] }]; purga(l[pTest++ % l.length]); }
+function probarPre() {
+  const t = turnos[0] ?? { nombres: ["Nombre Demo"] };
+  $("preaviso").textContent = `¡PREPÁRENSE! En 5 min agendan: ${nombres(t)}`; $("preaviso").hidden = false;
+  pruebaPre = Date.now() + 8000; sonar("preaviso");
+}
+setInterval(() => {
+  const prox = turnos.map(t => ({ t, ms: msHasta(t) })).filter(x => x.ms > 0).sort((a, b) => a.ms - b.ms);
+  const s = prox[0];
+  $("purgacont").textContent = s ? `Siguiente Purga: ${s.t.hora} · ${nombres(s.t)} (en ${s.ms >= 60000 ? Math.ceil(s.ms / 60000) + "m" : Math.ceil(s.ms / 1000) + "s"})` : "";
+  if (s && s.ms <= 300000) {
+    $("preaviso").textContent = `¡PREPÁRENSE! En ${Math.ceil(s.ms / 60000)} min agendan: ${nombres(s.t)}`; $("preaviso").hidden = false;
+    const k = `pre:${hoy()}:${s.t.hora}`;
+    if (audio && !ya(k)) { marcar(k); sonar("preaviso"); }
+  } else if (Date.now() > pruebaPre) $("preaviso").hidden = true;
+  for (const t of turnos) {
+    const ms = msHasta(t), k = `purga:${hoy()}:${t.hora}`;
+    if (ms <= 0 && ms > -60000 && !ya(k)) { marcar(k); purga(t); }  // una sola vez por turno al día
+  }
+}, 1000);
+
+function demo(t) {
+  const s = secciones.find(x => favs.has(x.nrc)) ?? secciones[0] ??
+    { nrc: "000000", clave: "IL359", seccion: "D03", materia: "Compiladores", profesor: "DEMO, ANA", cupo_total: 35 };
+  const c = { nrc: s.nrc, clave: s.clave, seccion: s.seccion, materia: s.materia, profesor: s.profesor, cupo_total: s.cupo_total };
+  const e = { dano: { delta: -1, disponible: 5 }, peligro: { delta: -2, disponible: 2 }, moneda: { delta: 1, disponible: 4 },
+    canon: { delta: -1, disponible: 0, murio: true }, ultra: { delta: 2, disponible: 2, reabierto: true } }[t];
+  reaccionar([{ ...c, ...e }], true);
+}
+$("btnp").onclick = () => $("pruebas").hidden = !$("pruebas").hidden;
+$("pruebas").onclick = e => {
+  const t = e.target.dataset.t;
+  if (t === "ds") alertaRoja(!rojo, "Prueba manual de alarma"); else if (t === "sim") simulacro(); else if (t === "purga") probarPurga(); else if (t === "pre") probarPre(); else if (t) demo(t);
+};
+function chips(cs) {
+  $("cats").innerHTML = cs.map(c => `<button class="cat" data-c="${esc(c)}" aria-pressed="${!catsOff.has(c)}">${esc(c)}</button>`).join("");
+}
+$("cats").onclick = e => {
+  const c = e.target.dataset.c;
+  if (!c) return;
+  catsOff.has(c) ? catsOff.delete(c) : catsOff.add(c);
+  e.target.setAttribute("aria-pressed", !catsOff.has(c)); pintar();
+};
+function torneo() {
+  const f = secciones.filter(s => favs.has(s.nrc));
+  $("torneo").hidden = !f.length;
+  const vivos = f.filter(s => s.cupo_disponible > 0).length;
+  $("marcador").textContent = `VIVOS ${vivos} · ELIMINADOS ${f.length - vivos}`;
+  $("cartas").innerHTML = f.map(s => {
+    const v = s.cupo_disponible > 0, u = flash[s.nrc] > Date.now();
+    const pct = Math.round(Math.max(0, s.cupo_disponible) / s.cupo_total * 100);
+    return `<div class="carta ${v ? "vivo" : "muerto"} ${u ? "ultra" : ""}">${badge(s.cupo_disponible)}<b>${esc(s.clave)} ${esc(s.seccion)}</b>
+      <small>NRC ${esc(s.nrc)}</small><small>${esc(s.profesor)}</small>${u ? "<em>ULTRA INSTINTO · REVIVIÓ</em>" : ""}
+      <div class="barra"><i style="width:${pct}%"></i></div><span>${s.cupo_disponible}/${s.cupo_total}</span></div>`;
+  }).join("");
+}
+
+function spark(v) {
+  if (v.length < 2) return "";
+  const lo = Math.min(...v), r = Math.max(...v) - lo;
+  const pts = v.map((y, i) => `${(i / (v.length - 1) * 100).toFixed(1)},${r ? 22 - (y - lo) / r * 20 : 12}`).join(" ");
+  const d = v.at(-1) - v[0], cls = d > 0 ? "sube" : d < 0 ? "baja" : "plano";
+  return `<svg class="${cls}" width="100" height="24" role="img" aria-label="De ${v[0]} a ${v.at(-1)}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+}
+
+function pintar() {
+  torneo();
+  const q = norm($("buscar").value);
+  const vis = secciones.filter(s =>
+    norm(`${s.clave} ${s.materia} ${s.profesor} ${s.nrc}`).includes(q) &&
+    (!$("disp").checked || s.cupo_disponible > 0) &&
+    (!soloFav || favs.has(s.nrc)) && !catsOff.has(s.categoria));
+  $("filas").innerHTML = vis.map(s => {
+    const t = s.tendencia, d = s.ultimo_delta, f = favs.has(s.nrc);
+    const tend = t === "agotado" ? '<span class="baja">Agotado</span>'
+      : t === "igual" ? '<span class="plano">=</span>'
+      : `<span class="${d > 0 ? "sube" : "baja"}">${signo(d)}</span>`;
+    return `<tr class="${flash[s.nrc] > Date.now() ? "flash" : ""}">
+      <td><button class="star" data-nrc="${esc(s.nrc)}" aria-pressed="${f}" aria-label="Watchlist ${esc(s.nrc)}">${f ? "★" : "☆"}</button></td>
+      <td>${esc(s.nrc)}</td><td class="plano">${esc(s.clave)}</td><td class="largo">${esc(s.materia)}</td>
+      <td>${esc(s.seccion)}</td><td class="largo">${esc(s.profesor)}</td><td class="largo">${esc(s.horario)}</td>
+      <td class="num ${s.cupo_disponible > 0 ? "sube" : "baja"}">${s.cupo_disponible}/${s.cupo_total}</td>
+      <td>${tend}</td><td>${spark(s.sparkline)}</td></tr>`;
+  }).join("") || '<tr><td colspan="10">No hay secciones que mostrar. Revisa los filtros o espera la primera consulta.</td></tr>';
+}
+
+function ticker(cambios) {
+  const clave = JSON.stringify(cambios);
+  if (!cambios.length || clave === claveTicker) return;
+  claveTicker = clave;
+  let items = [...cambios].reverse();
+  while (items.length < 12) items = items.concat(items);
+  const prof = p => (p || "").split(",")[0].slice(0, 22);
+  const html = items.map(c => `<span class="${c.delta > 0 ? "sube" : "baja"}"><b>${esc(c.clave)} ${esc(c.seccion)}</b> · NRC ${esc(c.nrc)} · ${esc(prof(c.profesor))} · ${signo(c.delta)} · ${c.disponible}/${c.cupo_total}</span>`).join("");
+  $("ticker").innerHTML = html + html;
+  $("ticker").style.animationDuration = items.length * 7 + "s";
+}
+
+function recibir(m) {
+  secciones = m.secciones;
+  turnos = m.turnos_registro ?? turnos;
+  let evs = m.cambios;
+  if (m.tipo === "snapshot") {  // eventos ocurridos mientras estuvimos desconectados
+    evs = secciones.filter(s => previos[s.nrc] !== undefined && previos[s.nrc] !== s.cupo_disponible).map(s => ({
+      ...s, delta: s.cupo_disponible - previos[s.nrc], disponible: s.cupo_disponible,
+      murio: previos[s.nrc] > 0 && s.cupo_disponible <= 0, reabierto: previos[s.nrc] <= 0 && s.cupo_disponible > 0 }));
+  }
+  secciones.forEach(s => previos[s.nrc] = s.cupo_disponible);
+  reaccionar(evs);
+  const esSim = m.fuente === "simulacro", vivo = m.fuente === "siiau";
+  $("fuente").textContent = esSim ? "SIMULACRO EN CURSO" : vivo ? "SIIAU LIVE" : "MOCK";
+  $("fuente").className = "chip " + (esSim ? "simchip" : vivo ? "sube" : "plano");
+  $("ciclo").textContent = m.ciclo;
+  const ult = secciones.map(s => s.actualizado).sort().at(-1);
+  $("hora").textContent = ult ? "Actualizado " + new Date(ult).toLocaleTimeString("es-MX") : "Sin datos";
+  const err = Object.entries(m.errores);
+  $("salud").textContent = err.length ? `${err.length} con error` : "Sin errores";
+  $("salud").className = err.length ? "baja" : "sube";
+  $("errores").textContent = err.map(([k, v]) => `${k}: ${v}`).join(" | ");
+  const cs = JSON.stringify(m.categorias);
+  if (cs !== claveCats) { claveCats = cs; chips(m.categorias); }
+  alertaRoja(m.siiau_caido, `${err.slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(" | ")} · Fallos consecutivos: ${m.fallos_consecutivos}`);
+  ticker(m.recientes);
+  pintar();
+}
+
+let simT = null, simN = 0, simSec = [], simRec = [];
+const rnd = n => Math.floor(Math.random() * n);
+function simTick() {
+  simN++;
+  const hit = new Map(), fav = s => favs.has(s.nrc);
+  const vivos = simSec.filter(s => fav(s) && s.cupo_disponible > 0), muertos = simSec.filter(s => fav(s) && s.cupo_disponible <= 0);
+  const otras = simSec.filter(s => !fav(s));
+  const golpe = s => hit.set(s.nrc, Math.random() < .15 ? Math.min(s.cupo_total, s.cupo_disponible + 1 + rnd(2)) : Math.max(0, s.cupo_disponible - 1 - rnd(6)));
+  vivos.filter(() => Math.random() < .6).forEach(golpe);
+  if (otras.length) for (let i = 0; i < 3 + rnd(5); i++) golpe(otras[rnd(otras.length)]);
+  if ((simN === 3 || simN === 5) && vivos.length) hit.set(vivos[rnd(vivos.length)].nrc, 0);   // caídos garantizados
+  if (simN >= 7 && simN % 4 === 3 && muertos.length) hit.set(muertos[rnd(muertos.length)].nrc, 1);  // revivir
+  const ts = new Date().toISOString(), cambios = [];
+  for (const s of simSec) {
+    const p = s.cupo_disponible, n = hit.get(s.nrc) ?? p;
+    s.sparkline = [...s.sparkline, n].slice(-60);
+    if (n === p) continue;
+    s.cupo_disponible = n; s.ultimo_delta = n - p; s.actualizado = ts;
+    s.tendencia = n <= 0 ? "agotado" : n > p ? "subio" : "bajo";
+    cambios.push({ ts, nrc: s.nrc, clave: s.clave, seccion: s.seccion, materia: s.materia, profesor: s.profesor,
+      cupo_total: s.cupo_total, delta: n - p, disponible: n, murio: p > 0 && n <= 0, reabierto: p <= 0 && n > 0 });
+  }
+  simRec = [...simRec, ...cambios].slice(-30);
+  recibir({ tipo: "update", cambios, secciones: simSec, recientes: simRec, errores: {}, categorias: JSON.parse(claveCats || "[]"),
+    fuente: "simulacro", ciclo: $("ciclo").textContent, siiau_caido: false, fallos_consecutivos: 0 });
+}
+async function simulacro() {
+  if (simT) {  // salir: nada simulado llegó al backend ni a SQLite
+    clearInterval(simT); simT = null; simSec = []; simRec = []; flash = {}; previos = {}; claveTicker = "";
+    cerrarJ(); $("aviso").hidden = true; $("btnsim").textContent = "Simulacro Registro (OFF)";
+    try { recibir({ ...(await (await fetch("/api/snapshot")).json()), cambios: [], tipo: "update" }); } catch {}
+    return;
+  }
+  if (!secciones.length) return;
+  simSec = structuredClone(secciones); simN = 0; simRec = [];
+  $("btnsim").textContent = "Salir del simulacro";
+  simT = setInterval(simTick, 3000); simTick();
+}
+
+async function conectar() {
+  try { favs = new Set(await (await fetch("/api/watchlist")).json()); } catch {}
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onopen = () => { espera = 1000; clearTimeout(tWS); tWS = null; };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (!simT) recibir(m); };  // en simulacro se ignora el WS
+  ws.onclose = () => {
+    tWS ??= setTimeout(() => alertaRoja(true, "Se perdió la conexión con el servidor. Reintentando…"), 5000);
+    $("fuente").textContent = "Sin conexión, reintentando…";
+    $("fuente").className = "chip baja";
+    setTimeout(conectar, espera);
+    espera = Math.min(espera * 2, 15000);
+  };
+}
+
+$("filas").onclick = async e => {
+  const nrc = e.target.dataset.nrc;
+  if (!nrc) return;
+  const quitar = favs.has(nrc);
+  const r = await fetch(`/api/watchlist/${encodeURIComponent(nrc)}`, { method: quitar ? "DELETE" : "PUT" });
+  if (r.ok) { quitar ? favs.delete(nrc) : favs.add(nrc); pintar(); }
+};
+["buscar", "disp"].forEach(id => $(id).oninput = pintar);
+$("fav").onclick = () => { soloFav = !soloFav; $("fav").setAttribute("aria-pressed", soloFav); pintar(); };
+conectar();
+</script>
+</body>
+</html>

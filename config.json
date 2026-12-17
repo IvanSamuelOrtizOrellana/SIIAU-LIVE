@@ -1,0 +1,216 @@
+{
+ "ciclo": "202710",
+ "centro": "D",
+ "fuente": "siiau",
+ "intervalo_seg": [
+  55,
+  65
+ ],
+ "intervalo_mock_seg": [
+  5,
+  8
+ ],
+ "pausa_entre_materias_seg": [
+  0.3,
+  0.8
+ ],
+ "_ayuda_intervalo": "Es el tiempo entre inicios de ronda: se descuenta lo que tardó la ronda anterior.",
+ "categorias_inactivas": [],
+ "_ayuda_categorias_inactivas": "Nombres exactos de categorías que NO se consultan (ahorran peticiones). Ej: [\"ICOM Módulo 4 · Videojuegos\"]",
+ "materias": [
+  {
+   "clave": "IL357",
+   "nombre": "Teoría de la Computación",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "CB224",
+   "nombre": "Ingeniería de Software",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL361",
+   "nombre": "Fundamentos de IA",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL370",
+   "nombre": "Seminario Integración: Desarrollo",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL359",
+   "nombre": "Compiladores",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL368",
+   "nombre": "Seguridad en la Información",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL372",
+   "nombre": "Lab. Abierto: Diseño",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL371",
+   "nombre": "Seminario Integración: Comunicación",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL360",
+   "nombre": "Programación Paralela y Concurrente",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL373",
+   "nombre": "Lab. Abierto: Construcción",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL374",
+   "nombre": "Lab. Abierto: Pruebas",
+   "categoria": "ICOM Tronco"
+  },
+  {
+   "clave": "IL378",
+   "nombre": "Administración de Redes",
+   "categoria": "ICOM Módulo 1 · Redes"
+  },
+  {
+   "clave": "IL379",
+   "nombre": "Programación de Aplicaciones de Redes",
+   "categoria": "ICOM Módulo 1 · Redes"
+  },
+  {
+   "clave": "IL380",
+   "nombre": "Interconexión de Redes",
+   "categoria": "ICOM Módulo 1 · Redes"
+  },
+  {
+   "clave": "IL375",
+   "nombre": "Prog. Paralela y en Tiempo Real",
+   "categoria": "ICOM Módulo 2 · Software de Sistemas"
+  },
+  {
+   "clave": "IL376",
+   "nombre": "Prog. Sistemas Embebidos",
+   "categoria": "ICOM Módulo 2 · Software de Sistemas"
+  },
+  {
+   "clave": "IL377",
+   "nombre": "Prog. Sistemas Avanzados",
+   "categoria": "ICOM Módulo 2 · Software de Sistemas"
+  },
+  {
+   "clave": "IL381",
+   "nombre": "Aprendizaje Máquina",
+   "categoria": "ICOM Módulo 3 · Sistemas Inteligentes"
+  },
+  {
+   "clave": "IL382",
+   "nombre": "Algoritmos Metaheurísticos",
+   "categoria": "ICOM Módulo 3 · Sistemas Inteligentes"
+  },
+  {
+   "clave": "IL383",
+   "nombre": "Redes Neuronales y Aprendizaje Profundo",
+   "categoria": "ICOM Módulo 3 · Sistemas Inteligentes"
+  },
+  {
+   "clave": "IL384",
+   "nombre": "Diseño de Videojuegos",
+   "categoria": "ICOM Módulo 4 · Videojuegos"
+  },
+  {
+   "clave": "IL385",
+   "nombre": "Programación de Gráficos 3D",
+   "categoria": "ICOM Módulo 4 · Videojuegos"
+  },
+  {
+   "clave": "IL386",
+   "nombre": "Videojuegos en Red",
+   "categoria": "ICOM Módulo 4 · Videojuegos"
+  },
+  {
+   "clave": "IL351",
+   "nombre": "Innovación Tecnológica",
+   "categoria": "ICOM 5to / Pendientes"
+  },
+  {
+   "clave": "IL367",
+   "nombre": "Interacción Humano Computadora",
+   "categoria": "ICOM 5to / Pendientes"
+  },
+  {
+   "clave": "IL358",
+   "nombre": "Programación de Bajo Nivel",
+   "categoria": "ICOM 5to / Pendientes"
+  },
+  {
+   "clave": "V0732",
+   "nombre": "Calidad del Software",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0723",
+   "nombre": "Algoritmos Metaheurísticos INNI",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0724",
+   "nombre": "Admin. de Bases de Datos",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0725",
+   "nombre": "Análisis y Visualización de la Información",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0726",
+   "nombre": "Sistemas Inteligentes",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0727",
+   "nombre": "Control de Proyectos",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0728",
+   "nombre": "Tecnologías de IA",
+   "categoria": "INNI Especializantes"
+  },
+  {
+   "clave": "V0739",
+   "nombre": "Seguridad en Redes",
+   "categoria": "INNI Especializantes"
+  }
+ ],
+ "optativas": [],
+ "optativas_inni": [],
+ "_ayuda_optativas_inni": "Agrega aquí claves de módulos de Informática (Ciberseguridad, Fintech, Cómputo Cuántico, Nube/IoT, HCI): {\"clave\": \"V0xxx\", \"nombre\": \"...\", \"categoria\": \"INNI Ciberseguridad\"}. Sin categoria => \"INNI Optativas\". Reinicia con: docker compose restart",
+ "turnos_registro": [
+  {
+   "hora": "12:00",
+   "nombres": [
+    "Agustín Noé"
+   ]
+  },
+  {
+   "hora": "14:00",
+   "nombres": [
+    "Iván Samuel",
+    "David Rafael"
+   ]
+  },
+  {
+   "hora": "16:00",
+   "nombres": [
+    "Cristian Daniel"
+   ]
+  }
+ ]
+}
