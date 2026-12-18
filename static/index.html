@@ -111,6 +111,41 @@ body.bloq .star{opacity:.3}
  #torneo{margin:8px 8px}#cartas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.carta{padding:6px;font-size:12px}.carta.muerto::after{font-size:16px}.bd{font-size:10px}
  #toasts{left:8px;right:8px;width:auto;top:4px}.toast{padding:5px 26px 5px 8px}
  .favbtn{font-size:13px;padding:6px 10px}#ds h2{font-size:12px}}
+:root{--bg:#07090d;--panel:#0f131a;--linea:#1e2736;--ambar:#ffb000;--verde:#00e676;--rojo:#ff3b30}
+body{font-variant-numeric:tabular-nums}
+#reloj{font-size:30px;font-weight:700;color:var(--ambar);letter-spacing:.05em}
+#purgacont{color:var(--ambar);font-size:15px;font-weight:700}
+#pulso{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--linea);border-bottom:1px solid var(--linea)}
+#pulso>div{background:var(--panel);padding:6px 14px}
+#pulso small{display:block;color:#8a93a3;font-size:11px;letter-spacing:.08em}
+#pulso b{font-size:22px}
+#pulso .alerta-n b{color:#ff9d00;animation:suave 1.2s ease-in-out infinite alternate}
+select{background:#000;color:var(--ambar);border:1px solid var(--linea);padding:7px;font:inherit}
+.nrc{font-size:22px;font-weight:700;color:var(--ambar);border:0;padding:0;background:none;text-align:left;cursor:pointer}
+td.cp{cursor:pointer;color:var(--ambar)}
+.barra.ambar i{background:var(--ambar)}
+.barra.rojo i{background:var(--rojo);animation:suave .8s ease-in-out infinite alternate}
+@keyframes dn{from{background:#ff3b3055}to{background:transparent}}
+@keyframes up{from{background:#00e67644}to{background:transparent}}
+.mv-baja{animation:dn 3s ease-out both}.mv-sube{animation:up 3s ease-out both}
+#ds{background:#c40018;border-color:#fff}#ds h2{font-size:16px}#ds button{background:#fff;color:#c40018;border-color:#fff}
+#mayor{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:16px}
+#mayor h1,#mayor h2{margin:0;font-size:clamp(28px,6vw,72px);letter-spacing:.08em}
+#mayor h3{margin:6px 0 18px;font-size:clamp(16px,3vw,30px)}
+#mayor p{font-size:clamp(14px,2.4vw,26px);margin:6px 0}
+#mayor .big{font-size:clamp(48px,13vw,160px);font-weight:700;line-height:1;color:#ffd24a}
+#mayor .nombres{font-size:clamp(34px,9vw,120px);font-weight:700;line-height:1.1}
+#mayor .hora{font-size:clamp(24px,5vw,56px);color:var(--ambar)}
+#mayor.ultra{background:radial-gradient(#ffd24a44,#1a3cff55 60%,#000a);backdrop-filter:blur(2px);color:#fff;border:6px solid #ffd24a;box-shadow:inset 0 0 120px #2f6bff}
+#mayor.muerte{background:#000e;border:8px double #c9a227;box-shadow:inset 0 0 120px #800;color:#fff}
+#mayor.muerte h2{color:#c9a227}#mayor.muerte h3{color:var(--rojo)}
+#mayor.purga{background:repeating-linear-gradient(0deg,#000 0 3px,#150000 3px 6px);border:10px solid #fff;color:#fff;animation:borde .6s steps(2,start) infinite}
+#mayor.purga h2{color:var(--rojo)}
+body.proy .filtros,body.proy #btnp,body.proy #errores{display:none}
+body.proy{font-size:16px}body.proy .cinta{font-size:22px}body.proy td{padding:9px 10px}body.proy .num{font-size:22px}
+body.proy .carta{font-size:15px}body.proy .nrc{font-size:32px}body.proy #pulso b{font-size:28px}
+@media(max-width:640px){#pulso{grid-template-columns:1fr 1fr}#reloj{font-size:22px}#mayor.purga{animation:none}}
+@media(prefers-reduced-motion:reduce){.mv-baja,.mv-sube,.barra.rojo i,#pulso .alerta-n b{animation:none}}
 </style>
 </head>
 <body>
@@ -118,15 +153,16 @@ body.bloq .star{opacity:.3}
 <div class="cinta" aria-label="Cambios recientes"><div id="ticker">Esperando cambios de cupo…</div></div>
 <header>
   <h1>CUCEI · Cupos <span id="ciclo"></span></h1>
-  <span id="fuente" class="chip plano">Conectando…</span>
+  <span id="reloj"></span><span id="fuente" class="chip plano">Conectando…</span>
   <span id="hora">Sin datos</span>
   <span id="salud"></span><span id="purgacont"></span>
-  <button id="sonido">Activar sonido</button><button id="btnnot">🔔 Notificaciones <b id="cuenta">0</b></button><button id="btnp">Pruebas</button>
+  <button id="sonido">Activar sonido</button><button id="btnnot">🔔 Notificaciones <b id="cuenta">0</b></button><button id="btnproy">📺 Modo Proyector</button><button id="btnp">Pruebas</button>
 </header>
+<div id="pulso"><div><small>WATCHLIST VIVOS</small><b id="pv">–</b></div><div id="ppw"><small>EN PELIGRO (1–3)</small><b id="pp">–</b></div><div><small>CUPOS TOTALES FAVORITOS</small><b id="pc">–</b></div><div><small>ÚLTIMA RONDA</small><b id="pr">–</b></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div class="filtros">
   <input id="buscar" type="search" placeholder="Buscar clave, materia, profesor o NRC" aria-label="Buscar">
-  <label><input type="checkbox" id="disp"> Solo disponibles</label>
+  <select id="orden" aria-label="Orden"><option value="clave">Clave (A–Z)</option><option value="cupo">Menor cupo primero</option><option value="mov">Último movimiento</option></select><label><input type="checkbox" id="disp"> Solo disponibles</label>
   <button id="lock" aria-pressed="true">🔒 Watchlist bloqueada</button><button id="fav" class="favbtn" aria-pressed="false">★ SOLO FAVORITOS</button>
 </div>
 <div id="cats" class="filtros" aria-label="Categorías"></div>
@@ -138,6 +174,7 @@ body.bloq .star{opacity:.3}
 <thead><tr><th>★</th><th>NRC</th><th>Clave</th><th>Materia</th><th>Sec</th><th>Profesor</th><th>Horario</th><th>Disp/Cupo</th><th>Tendencia</th><th>Historial</th></tr></thead>
 <tbody id="filas"></tbody>
 </table></div>
+<div id="mayor" hidden role="alertdialog" aria-label="Alerta"></div>
 <aside id="panel" hidden aria-label="Administrador de Notificaciones"></aside>
 <script>
 const $ = id => document.getElementById(id);
@@ -262,18 +299,63 @@ function notificar(n) {
     const g = cola.find(x => x.p === 4 && x.cat === n.cat && x.snd === n.snd);
     if (g) { g.n = (g.n || 1) + 1; g.texto = n.texto; return; }          // se agrupan
   }
+  if (n.silent && n.p === 4) { if (n.toast) toast(n); return; }  // P4 silencioso: toast inmediato
   cola.push(n);
   clearTimeout(pt); pt = setTimeout(pump, 150);  // junta los eventos de una misma ronda y los ordena
 }
+let tM, finM, ronda = [];
+const mov = {};  // último movimiento por NRC
+const edad = n => mov[n] ? Date.now() - mov[n].t : 1e9;
+const mvc = n => edad(n) < 3000 ? (mov[n].d < 0 ? "mv-baja" : "mv-sube") : "";
+const mvs = n => edad(n) < 3000 ? ` style="animation-delay:-${edad(n)}ms"` : "";
+const hms = ms => { const s = Math.ceil(ms / 1000), p = n => String(n).padStart(2, "0"); return `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
+function mayor(n, fin) {  // overlay a pantalla completa; el turno dura lo que dure el overlay
+  const m = $("mayor");
+  m.className = n.clase; m.innerHTML = n.html; m.hidden = false;
+  finM = () => { clearTimeout(tM); m.hidden = true; parar(n.snd); finM = null; fin(); };
+  tM = setTimeout(finM, n.dur);
+  if (!n.silent) sonar(n.snd, n.max, n.fade ?? .4);
+}
+$("mayor").onclick = () => finM?.();
+async function copiar(el) {
+  const v = el.dataset.copy, o = el.textContent;
+  try { await navigator.clipboard.writeText(v); } catch {  // sin HTTPS no hay clipboard API
+    const t = document.createElement("textarea"); t.value = v; document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  el.textContent = "✓ COPIADO"; setTimeout(() => el.textContent = o, 900);
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-copy]"); if (c) copiar(c); });
+const ordenar = (a, b) => {
+  const o = $("orden").value, k = a.clave.localeCompare(b.clave) || a.seccion.localeCompare(b.seccion);
+  return o === "cupo" ? a.cupo_disponible - b.cupo_disponible || k : o === "mov" ? (mov[b.nrc]?.t ?? 0) - (mov[a.nrc]?.t ?? 0) || k : k;
+};
+function pulso() {
+  const f = secciones.filter(s => favs.has(s.nrc)), vivos = f.filter(s => s.cupo_disponible > 0).length;
+  const pel = f.filter(s => s.cupo_disponible >= 1 && s.cupo_disponible <= 3).length;
+  const d = f.reduce((a, s) => a + Math.max(0, s.cupo_disponible), 0), t = f.reduce((a, s) => a + s.cupo_total, 0);
+  const net = ronda.reduce((a, c) => a + c.delta, 0);
+  $("pv").textContent = f.length ? `${vivos} / ${f.length}` : "–";
+  $("pp").textContent = f.length ? pel : "–"; $("ppw").className = pel ? "alerta-n" : "";
+  $("pc").textContent = t ? `${d} / ${t} (${Math.round(d / t * 100)}%)` : "–";
+  $("pr").textContent = !ronda.length ? "ESTABLE" : net < 0 ? `▼ ${net} cupos` : net > 0 ? `▲ +${net} cupos` : "= 0 (hubo movimientos)";
+  $("pr").className = net < 0 ? "baja" : net > 0 ? "sube" : "plano";
+}
+$("btnproy").onclick = () => {
+  const on = !document.body.classList.contains("proy");
+  document.body.classList.toggle("proy", on);
+  try { on ? document.documentElement.requestFullscreen?.()?.catch?.(() => {}) : document.fullscreenElement && document.exitFullscreen(); } catch {}
+};
+document.onfullscreenchange = () => { if (!document.fullscreenElement) document.body.classList.remove("proy"); };
 function pump() {
   while (!actual && cola.length) {
     cola.sort((a, b) => a.p - b.p || a.seq - b.seq);
     const n = cola.shift();
+    if (n.mayor && n.toast) { actual = n; mayor(n, () => { actual = null; pump(); }); return; }
     if (n.toast) toast(n);
     if (!n.silent && audio && !cfg.mute) { actual = n; sonar(n.snd, n.max, n.fade ?? .4, () => { actual = null; pump(); }); return; }
   }
 }
-const limpiar = () => { cola = []; actual = null; Object.keys(act).forEach(parar); $("toasts").innerHTML = ""; };
+const limpiar = () => { clearTimeout(tM); $("mayor").hidden = true; cola = []; actual = null; Object.keys(act).forEach(parar); $("toasts").innerHTML = ""; };
 
 function reaccionar(evs, forzar) {
   let ultra = false;
@@ -282,14 +364,14 @@ function reaccionar(evs, forzar) {
     const id = `${c.clave} ${c.seccion} · NRC ${c.nrc}`, cupo = `${c.disponible}/${c.cupo_total}`;
     if (c.reabierto) {
       ultra = true; flash[c.nrc] = Date.now() + 30000;
-      notificar({ p: 1, cat: "ultra", snd: "revive", max: 2.2, fade: .3, clase: "ultra", dur: 4500, titulo: "ULTRA INSTINTO · REVIVIÓ", texto: `${id} · ${cupo} · ${c.profesor}` });
+      notificar({ p: 1, cat: "ultra", snd: "revive", max: 2.2, fade: .3, clase: "ultra", mayor: true, dur: 4000, html: `<h1>ULTRA INSTINTO · REVIVIÓ</h1><div class="big">NRC ${esc(c.nrc)}</div><p>${esc(c.clave)} ${esc(c.seccion)} · ${esc(c.materia)}</p><p>${esc(c.profesor)} · ${cupo}</p>`, titulo: "ULTRA INSTINTO · REVIVIÓ", texto: `${id} · ${cupo} · ${c.profesor}` });
     } else if (c.murio) {
-      notificar({ p: 2, cat: "muerte", snd: "muerte", max: 2.8, clase: "muerte", dur: 5000, titulo: "CAÍDO EN COMBATE · TRIBUTO ELIMINADO", texto: `${c.materia} · Sec ${c.seccion} · ${c.profesor} · NRC ${c.nrc}` });
+      notificar({ p: 2, cat: "muerte", snd: "muerte", max: 3, clase: "muerte", mayor: true, dur: 6500, html: `<h2>CAÍDO EN COMBATE</h2><h3>TRIBUTO ELIMINADO</h3><p><b>${esc(c.materia)}</b></p><p>Sección ${esc(c.seccion)} · ${esc(c.profesor)}</p><div class="big" style="font-size:clamp(36px,9vw,110px)">NRC ${esc(c.nrc)}</div>`, titulo: "CAÍDO EN COMBATE · TRIBUTO ELIMINADO", texto: `${c.materia} · Sec ${c.seccion} · ${c.profesor} · NRC ${c.nrc}` });
     } else if (c.delta < 0) {
       const pel = c.disponible <= 3 || c.delta <= -4;
-      notificar({ p: 4, cat: "peligro", snd: pel ? "peligro" : "dano", max: pel ? 2 : 1.5, clase: pel ? "peligro" : "dano", dur: 3500, titulo: pel ? "⚠ POCA VIDA" : "Daño", texto: `${id} · ${c.delta} → ${cupo}` });
+      notificar({ p: 4, cat: "peligro", snd: pel ? "peligro" : "dano", max: pel ? 2.5 : 1.8, clase: pel ? "peligro" : "dano", dur: 3500, titulo: pel ? "⚠ POCA VIDA" : "Daño", texto: `${id} · ${c.delta} → ${cupo}` });
     } else if (c.delta > 0) {
-      notificar({ p: 4, cat: "suma", snd: "sube", max: 1.5, clase: "suma", dur: 3500, titulo: "▲ CUPO LIBERADO", texto: `${id} · +${c.delta} → ${cupo}` });
+      notificar({ p: 4, cat: "suma", snd: "sube", max: 2, clase: "suma", dur: 3500, titulo: "▲ CUPO LIBERADO", texto: `${id} · +${c.delta} → ${cupo}` });
     }
   }
   if (ultra) { pintar(); setTimeout(pintar, 30500); }
@@ -300,8 +382,8 @@ const nombres = t => t.nombres.join(" · "), hoy = () => new Date().toLocaleDate
 const ya = k => { try { return disp.has(k) || localStorage.getItem(k) === "1"; } catch { return disp.has(k); } };
 const marcar = k => { disp.add(k); try { localStorage.setItem(k, "1"); } catch {} };
 const msHasta = t => { const [h, m] = t.hora.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); return d - Date.now(); };
-const purga = t => notificar({ p: 3, cat: "agenda", snd: "purga", max: 4, clase: "agenda", dur: 8000, titulo: `INICIA LA PURGA DE REGISTRO · ${t.hora}`, texto: "ES TURNO DE AGENDAR: " + nombres(t).toUpperCase() });
-const preaviso = (t, min) => notificar({ p: 3, cat: "agenda", snd: "preaviso", max: 2.5, clase: "pre", dur: 8000, titulo: `¡PREPÁRENSE! En ${min} min agendan`, texto: nombres(t) });
+const purga = t => notificar({ p: 3, cat: "agenda", snd: "purga", max: 5.5, clase: "purga", mayor: true, dur: 10000, html: `<small>TRANSMISIÓN DE EMERGENCIA</small><h2>INICIA LA PURGA DE REGISTRO</h2><h3>ES TURNO DE AGENDAR:</h3><div class="nombres">${esc(nombres(t).toUpperCase())}</div><div class="hora">${esc(t.hora)}</div>`, titulo: `INICIA LA PURGA DE REGISTRO · ${t.hora}`, texto: "ES TURNO DE AGENDAR: " + nombres(t).toUpperCase() });
+const preaviso = (t, min) => notificar({ p: 3, cat: "agenda", snd: "preaviso", max: 3, clase: "pre", dur: 8000, titulo: `¡PREPÁRENSE! En ${min} min agendan`, texto: nombres(t) });
 const DEMOT = { hora: "12:00", nombres: ["Nombre Demo"] };
 function probarPurga() { const l = turnos.length ? turnos : [DEMOT]; purga(l[pTest++ % l.length]); }
 function probarPre() { preaviso(turnos[0] ?? DEMOT, 5); }
@@ -314,7 +396,8 @@ function rafaga() {  // se dispara en desorden; debe salir Ultra, Muerte y al fi
 }
 setInterval(() => {
   const s = turnos.map(t => ({ t, ms: msHasta(t) })).filter(x => x.ms > 0).sort((a, b) => a.ms - b.ms)[0];
-  $("purgacont").textContent = s ? `Siguiente Purga: ${s.t.hora} · ${nombres(s.t)} (en ${s.ms >= 60000 ? Math.ceil(s.ms / 60000) + "m" : Math.ceil(s.ms / 1000) + "s"})` : "";
+  $("purgacont").textContent = s ? `SIGUIENTE PURGA · ${s.t.hora} ${nombres(s.t).toUpperCase()} · EN ${hms(s.ms)}` : "";
+  $("reloj").textContent = new Date().toLocaleTimeString("es-MX", { hour12: false });
   for (const t of turnos) {
     const ms = msHasta(t), k = `${hoy()}:${t.hora}`;
     if (ms > 0 && ms <= 300000 && !ya("pre:" + k)) { marcar("pre:" + k); preaviso(t, Math.ceil(ms / 60000)); }
@@ -382,8 +465,8 @@ function torneo() {
     const v = s.cupo_disponible > 0, u = flash[s.nrc] > Date.now();
     const pct = Math.round(Math.max(0, s.cupo_disponible) / s.cupo_total * 100);
     return `<div class="carta ${v ? "vivo" : "muerto"} ${u ? "ultra" : ""}">${badge(s.cupo_disponible)}<b>${esc(s.clave)} ${esc(s.seccion)}</b>
-      <small>NRC ${esc(s.nrc)}</small><small>${esc(s.profesor)}</small>${u ? "<em>ULTRA INSTINTO · REVIVIÓ</em>" : ""}
-      <div class="barra"><i style="width:${pct}%"></i></div><span>${s.cupo_disponible}/${s.cupo_total}</span></div>`;
+      <button class="nrc" data-copy="${esc(s.nrc)}" title="Copiar NRC">${esc(s.nrc)}</button><small>${esc(s.profesor)}</small>${u ? "<em>ULTRA INSTINTO · REVIVIÓ</em>" : ""}
+      <div class="barra ${s.cupo_disponible <= 3 ? "rojo" : pct <= 40 ? "ambar" : ""}"><i style="width:${pct}%"></i></div><span>${s.cupo_disponible}/${s.cupo_total} ${edad(s.nrc) < 120000 ? `<b class="${mov[s.nrc].d < 0 ? "baja" : "sube"}">${mov[s.nrc].d < 0 ? "▼ " : "▲ +"}${mov[s.nrc].d}</b>` : ""}</span></div>`;
   }).join("");
 }
 
@@ -396,20 +479,20 @@ function spark(v) {
 }
 
 function pintar() {
-  torneo();
+  torneo(); pulso();
   const q = norm($("buscar").value);
   const vis = secciones.filter(s =>
     norm(`${s.clave} ${s.materia} ${s.profesor} ${s.nrc}`).includes(q) &&
     (!$("disp").checked || s.cupo_disponible > 0) &&
-    (!soloFav || favs.has(s.nrc)) && !catsOff.has(s.categoria));
+    (!soloFav || favs.has(s.nrc)) && !catsOff.has(s.categoria)).sort(ordenar);
   $("filas").innerHTML = vis.map(s => {
     const t = s.tendencia, d = s.ultimo_delta, f = favs.has(s.nrc);
     const tend = t === "agotado" ? '<span class="baja">Agotado</span>'
       : t === "igual" ? '<span class="plano">=</span>'
       : `<span class="${d > 0 ? "sube" : "baja"}">${signo(d)}</span>`;
-    return `<tr class="${flash[s.nrc] > Date.now() ? "flash" : ""}">
+    return `<tr class="${flash[s.nrc] > Date.now() ? "flash" : mvc(s.nrc)}"${mvs(s.nrc)}>
       <td><button class="star" data-nrc="${esc(s.nrc)}" aria-pressed="${f}" aria-label="Watchlist ${esc(s.nrc)}">${f ? "★" : "☆"}</button></td>
-      <td>${esc(s.nrc)}</td><td class="plano">${esc(s.clave)}</td><td class="largo">${esc(s.materia)}</td>
+      <td class="cp" data-copy="${esc(s.nrc)}" title="Copiar NRC">${esc(s.nrc)}</td><td class="plano">${esc(s.clave)}</td><td class="largo">${esc(s.materia)}</td>
       <td>${esc(s.seccion)}</td><td class="largo">${esc(s.profesor)}</td><td class="largo">${esc(s.horario)}</td>
       <td class="num ${s.cupo_disponible > 0 ? "sube" : "baja"}">${s.cupo_disponible}/${s.cupo_total}</td>
       <td>${tend}</td><td>${spark(s.sparkline)}</td></tr>`;
@@ -437,6 +520,7 @@ function recibir(m) {
       ...s, delta: s.cupo_disponible - previos[s.nrc], disponible: s.cupo_disponible,
       murio: previos[s.nrc] > 0 && s.cupo_disponible <= 0, reabierto: previos[s.nrc] <= 0 && s.cupo_disponible > 0 }));
   }
+  evs.forEach(c => mov[c.nrc] = { d: c.delta, t: Date.now() }); ronda = evs;
   secciones.forEach(s => previos[s.nrc] = s.cupo_disponible);
   reaccionar(evs);
   const esSim = m.fuente === "simulacro", vivo = m.fuente === "siiau";
@@ -517,7 +601,7 @@ $("filas").onclick = async e => {
   const r = await fetch(`/api/watchlist/${encodeURIComponent(nrc)}`, { method: quitar ? "DELETE" : "PUT" });
   if (r.ok) { quitar ? favs.delete(nrc) : favs.add(nrc); pintar(); }
 };
-["buscar", "disp"].forEach(id => $(id).oninput = pintar);
+["buscar", "disp", "orden"].forEach(id => $(id).oninput = pintar);
 $("fav").onclick = () => { soloFav = !soloFav; $("fav").setAttribute("aria-pressed", soloFav); pintar(); };
 conectar();
 </script>
