@@ -48,7 +48,7 @@ tr.flash{animation:flash .7s steps(2,start) infinite}
 #cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
 .carta{display:flex;flex-direction:column;gap:2px;padding:8px;border:2px solid;position:relative}
 .carta.vivo{border-color:#ffd24a;box-shadow:0 0 14px #2f6bff,inset 0 0 12px #2f6bff55}
-.carta.muerto{border-color:#444;background:#111;filter:none;opacity:1}
+.carta.muerto{border-color:#444;filter:grayscale(1);opacity:.55}
 .carta.muerto::after{content:"ELIMINADO";position:absolute;top:30%;left:12%;transform:rotate(-14deg);color:var(--rojo);border:3px solid var(--rojo);padding:0 8px;font-size:22px;font-weight:700;text-decoration:line-through}
 .carta.ultra{animation:aura 1s ease-in-out infinite alternate}
 @keyframes aura{to{box-shadow:0 0 30px 6px #fff,inset 0 0 18px #ffd24a}}
@@ -86,6 +86,31 @@ body.shake{animation:shake .8s}
 #preaviso{background:#ff9d00;color:#000;font-weight:700;padding:10px 14px;text-align:center}
 #purgacont{color:#8a8f96;font-size:12px}
 @media(prefers-reduced-motion:reduce){#purga,.bd.poca{animation:none}}
+#toasts{position:fixed;top:8px;right:8px;z-index:90;width:min(340px,calc(100vw - 16px));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{pointer-events:auto;position:relative;display:flex;flex-direction:column;padding:7px 28px 7px 10px;border-left:4px solid;background:#0b0d10f2;box-shadow:0 2px 10px #000;font-size:12px;animation:entra .2s}
+.toast b{font-size:13px}
+.toast .x{position:absolute;top:2px;right:2px;border:0;padding:0 6px;color:#aaa;font-size:14px}
+.toast.ultra{border-color:#ffd24a;background:linear-gradient(90deg,#10245f,#1c1c10);color:#fff}
+.toast.muerte{border-color:var(--rojo);background:#240808;color:#ffd24a}
+.toast.agenda,.toast.pre{border-color:#ff9d00;background:#2a1a00;color:#fff}
+.toast.peligro{border-color:#ff9d00}.toast.dano{border-color:var(--rojo)}.toast.suma{border-color:var(--verde)}
+@keyframes entra{from{opacity:0;transform:translateX(20px)}}
+#ds{padding:5px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;text-align:left;border-width:0 0 2px}
+#ds h2{font-size:13px}#ds p{margin:0;font-size:12px;flex:1}
+body.alerta::before{display:none}body.shake{animation:none}
+#btnnot b{background:var(--ambar);color:#000;padding:0 6px;margin-left:4px}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(340px,100vw);z-index:95;background:#0b0d10;border-left:2px solid var(--ambar);padding:12px;overflow-y:auto}
+#panel h3{color:var(--ambar);margin:10px 0 4px;font-size:14px}
+.fila{display:grid;grid-template-columns:1fr 28px 28px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--linea)}
+.bit{font-size:11px;padding:2px 0;border-bottom:1px solid var(--linea)}
+#lock[aria-pressed=false]{color:#ff9d00;border-color:#ff9d00}
+body.bloq .star{opacity:.3}
+@media(max-width:640px){
+ header,.filtros{padding:8px 10px;gap:8px}header h1{font-size:15px;flex-basis:100%}#purgacont{flex-basis:100%}
+ th,td{padding:4px 6px}.num{font-size:13px}
+ #torneo{margin:8px 8px}#cartas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.carta{padding:6px;font-size:12px}.carta.muerto::after{font-size:16px}.bd{font-size:10px}
+ #toasts{left:8px;right:8px;width:auto;top:4px}.toast{padding:5px 26px 5px 8px}
+ .favbtn{font-size:13px;padding:6px 10px}#ds h2{font-size:12px}}
 </style>
 </head>
 <body>
@@ -96,26 +121,24 @@ body.shake{animation:shake .8s}
   <span id="fuente" class="chip plano">Conectando…</span>
   <span id="hora">Sin datos</span>
   <span id="salud"></span><span id="purgacont"></span>
-  <button id="sonido">Activar sonido</button><button id="btnp">Pruebas</button>
+  <button id="sonido">Activar sonido</button><button id="btnnot">🔔 Notificaciones <b id="cuenta">0</b></button><button id="btnp">Pruebas</button>
 </header>
-<div id="preaviso" hidden role="alert"></div>
-<div id="aviso" role="alert" hidden></div>
+<div id="toasts" aria-live="polite"></div>
 <div class="filtros">
   <input id="buscar" type="search" placeholder="Buscar clave, materia, profesor o NRC" aria-label="Buscar">
   <label><input type="checkbox" id="disp"> Solo disponibles</label>
-  <button id="fav" class="favbtn" aria-pressed="false">★ SOLO FAVORITOS</button>
+  <button id="lock" aria-pressed="true">🔒 Watchlist bloqueada</button><button id="fav" class="favbtn" aria-pressed="false">★ SOLO FAVORITOS</button>
 </div>
 <div id="cats" class="filtros" aria-label="Categorías"></div>
 <div id="pruebas" class="filtros" hidden>Probar:
-<button data-t="dano">Daño</button><button data-t="moneda">Moneda</button><button data-t="canon">Cañonazo</button><button data-t="ultra">Ultra Instinto</button><button data-t="peligro">Peligro</button><button data-t="purga">Probar Purga</button><button data-t="pre">Probar Pre-aviso</button><button data-t="ds">Death Star on/off</button><button data-t="sim" id="btnsim">Simulacro Registro (OFF)</button></div>
+<button data-t="dano">Daño</button><button data-t="moneda">Moneda</button><button data-t="canon">Cañonazo</button><button data-t="ultra">Ultra Instinto</button><button data-t="peligro">Peligro</button><button data-t="purga">Probar Purga</button><button data-t="pre">Probar Pre-aviso</button><button data-t="rafaga">Probar ráfaga</button><button data-t="ds">Death Star on/off</button><button data-t="sim" id="btnsim">Simulacro Registro (OFF)</button></div>
 <div id="errores"></div>
 <details id="torneo" open hidden><summary>TORNEO DEL PODER · SUPERVIVENCIA DE FAVORITOS <span id="marcador"></span></summary><div id="cartas"></div></details>
 <div class="tabla"><table>
 <thead><tr><th>★</th><th>NRC</th><th>Clave</th><th>Materia</th><th>Sec</th><th>Profesor</th><th>Horario</th><th>Disp/Cupo</th><th>Tendencia</th><th>Historial</th></tr></thead>
 <tbody id="filas"></tbody>
 </table></div>
-<div id="juegos" hidden role="alertdialog" aria-label="Favorito eliminado"></div>
-<div id="purga" hidden role="alertdialog" aria-label="Turno de registro"></div>
+<aside id="panel" hidden aria-label="Administrador de Notificaciones"></aside>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -127,7 +150,7 @@ function nota(f0, f1, t, dur, tipo, vol) {
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+  o.connect(g).connect(master()); o.start(t); o.stop(t + dur + .02);
 }
 const tocar = (d, fn) => { if (audio) { audio.resume(); fn(audio.currentTime + d); } };
 const sonDano = (d = 0) => tocar(d, t => { nota(330, 110, t, .35, "sawtooth", .15); nota(220, 70, t + .3, .5, "sawtooth", .15); });
@@ -140,7 +163,7 @@ const sonCanon = () => tocar(0, t => [0, .9, 1.8].forEach((d, i) => {
   const lp = audio.createBiquadFilter(), g = audio.createGain();
   lp.type = "lowpass"; lp.frequency.value = 500 / (i + 1);
   g.gain.setValueAtTime(.8 / (i + 1), t + d); g.gain.exponentialRampToValueAtTime(.001, t + d + 1);
-  n.buffer = b; n.connect(lp).connect(g).connect(audio.destination); n.start(t + d);
+  n.buffer = b; n.connect(lp).connect(g).connect(master()); n.start(t + d);
 }));
 function sirenaSynth(on) {
   if (!on) { sir?.stop(); sir = null; return; }
@@ -149,117 +172,184 @@ function sirenaSynth(on) {
   const o = audio.createOscillator(), l = audio.createOscillator(), lg = audio.createGain(), g = audio.createGain(), f = audio.createBiquadFilter();
   o.type = "sawtooth"; o.frequency.value = 140; l.frequency.value = .7; lg.gain.value = 60;
   f.type = "lowpass"; f.frequency.value = 900; g.gain.value = .12;
-  l.connect(lg).connect(o.frequency); o.connect(f).connect(g).connect(audio.destination); o.start(); l.start();
+  l.connect(lg).connect(o.frequency); o.connect(f).connect(g).connect(master()); o.start(); l.start();
   sir = { stop() { g.gain.setTargetAtTime(0, audio.currentTime, .05); setTimeout(() => { o.stop(); l.stop(); }, 300); } };
 }
 $("sonido").onclick = () => {
   audio ??= new AudioContext(); sonMoneda(); $("sonido").textContent = "Sonido activo (probar)";
   if (rojo && !silenciada) sirena(true);
 };
+const CATS = [["ultra", "Ultra Instinto (Revivió)"], ["muerte", "Muertes (Agotado)"], ["agenda", "Agenda / La Purga"],
+  ["peligro", "Peligro y Daño"], ["suma", "Suma de cupo"], ["ds", "Alerta Death Star (SIIAU caído)"]];
+const LS = "notif-cfg", LB = "notif-bit";
+let cfg = (() => {
+  const d = { vol: .8, mute: false, c: Object.fromEntries(CATS.map(([k]) => [k, { s: true, t: true }])) };
+  try { const g = JSON.parse(localStorage.getItem(LS)); if (g) { d.vol = g.vol ?? d.vol; d.mute = !!g.mute; for (const k in d.c) Object.assign(d.c[k], g.c?.[k]); } } catch {}
+  return d;
+})();
+const guardar = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch {} };
+let bit = []; try { bit = JSON.parse(localStorage.getItem(LB)) ?? []; } catch {}
+let mg, cola = [], actual = null, seq = 0, pt, nuevas = 0, bloqueado = true, turnos = [], pTest = 0;
+function master() { if (!mg) { mg = audio.createGain(); mg.gain.value = cfg.vol; mg.connect(audio.destination); } return mg; }
+
+// --- Audio: un clip a la vez, recortado y con fade-out; fallback sintetizado si falla ---
+const SND = {
+  sube: [["click-nice.mp3", "lets-go-meme_m93gdas.mp3", "levelupminecraft.mp3", "zelda-item.mp3"], () => sonMoneda()],
+  dano: [["steve-old-hurt-sound_3cQdSVW.mp3", "roblox-death-sound_ytkBL7X.mp3"], () => sonDano()],
+  peligro: [["creeper-explosion.mp3", "oh-my-god-meme.mp3", "undertakers-bell_2UwFCIe.mp3"], () => sonDano()],
+  muerte: [["gta-v-death-sound-effect-102.mp3", "lego-yoda-death-sound-effect.mp3", "call-of-duty-zombies-teddy-bear-laugh.mp3"], () => sonCanon()],
+  revive: [["ultra-instinct-theme-official-version-audiotrimmer.mp3", "huss-huss-huss-phonk.mp3"], () => sonFanfarria()],
+  sirena: [["death-star-siren-lc.mp3"], () => { sirenaSynth(true); setTimeout(() => sirenaSynth(false), 5000); }],
+  purga: [["purge_siren.mp3"], () => sonCanon()],
+  preaviso: [["gta-6-ringtone.mp3"], () => sonMoneda()],
+};
+const act = {};
+function parar(k) { const x = act[k]; if (!x) return; clearTimeout(x.t); clearInterval(x.i); x.a.pause(); delete act[k]; }
+function sonar(k, max, fade, fin) {
+  const vol = cfg.vol;
+  if (!audio || cfg.mute || !vol) return fin?.();
+  const [files, fb] = SND[k];
+  parar(k);
+  const a = new Audio("/sounds/" + files[k === "revive" && Math.random() < .7 ? 0 : rnd(files.length)]), x = act[k] = { a };
+  a.volume = vol;
+  const fuera = () => { if (act[k] !== x) return; parar(k); fin?.(); };
+  a.onended = fuera;
+  a.onerror = () => { if (act[k] === x) { clearTimeout(x.t); fb(); x.t = setTimeout(fuera, 1200); } };
+  a.play().catch(e => e.name === "NotAllowedError" ? fuera() : a.onerror());
+  x.t = setTimeout(() => {  // fade-out suave al final del recorte
+    const t0 = performance.now();
+    x.i = setInterval(() => { const q = 1 - (performance.now() - t0) / (fade * 1000); a.volume = Math.max(0, vol * q); if (q <= 0) fuera(); }, 40);
+  }, (max - fade) * 1000);
+}
+function sirena(on) { if (on) sonar("sirena", 5, .4); else { parar("sirena"); sirenaSynth(false); } }
+
+// --- Death Star: barra compacta (sin sacudidas) ---
 function alertaRoja(on, detalle) {
   if (on) $("ds-detalle").textContent = detalle;
   if (on === rojo) return;
-  rojo = on; document.body.classList.toggle("alerta", on); $("ds").hidden = !on;
+  rojo = on; document.body.classList.toggle("alerta", on);
+  $("ds").hidden = !(on && cfg.c.ds.t);
   if (on) {
-    document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 800);
-    silenciada = false; sirena(true);
+    silenciada = false; if (cfg.c.ds.s) sirena(true);
+    registrar({ p: 0, titulo: "ALERTA DEATH STAR", texto: detalle });
   } else sirena(false);
 }
 $("silenciar").onclick = () => { silenciada = true; sirena(false); };
-const cerrarJ = () => { clearTimeout(tJ); $("juegos").hidden = true; $("juegos").classList.remove("sale"); };
-$("juegos").onclick = cerrarJ;
-function juegos(lista) {
-  $("juegos").innerHTML = "<h2>CAÍDO EN COMBATE</h2><h3>TRIBUTO ELIMINADO</h3>" + lista.map(c =>
-    `<p><b>${esc(c.materia)}</b><br>Sección ${esc(c.seccion)} · NRC ${esc(c.nrc)}<br>${esc(c.profesor)}</p>`).join("");
-  $("juegos").classList.remove("sale"); $("juegos").hidden = false;
-  clearTimeout(tJ);
-  tJ = setTimeout(() => { $("juegos").classList.add("sale"); tJ = setTimeout(cerrarJ, 1000); }, 7000);
+
+// --- Administrador de notificaciones ---
+const cuenta = () => $("cuenta").textContent = nuevas;
+function registrar(n) {
+  bit.unshift({ h: new Date().toLocaleTimeString("es-MX"), p: n.p, t: n.titulo, x: n.texto }); bit = bit.slice(0, 20);
+  try { localStorage.setItem(LB, JSON.stringify(bit)); } catch {}
+  nuevas++; cuenta(); if (!$("panel").hidden) pintarPanel();
 }
-function aviso(txt) {
-  $("aviso").textContent = txt; $("aviso").hidden = false;
-  clearTimeout(tA); tA = setTimeout(() => $("aviso").hidden = true, 30500);
+function toast(n) {
+  const d = document.createElement("div"), box = $("toasts");
+  d.className = "toast " + n.clase; d.setAttribute("role", "status");
+  d.innerHTML = `<button class="x" aria-label="Cerrar">✕</button><b>${esc(n.titulo)}${n.n > 1 ? " ×" + n.n : ""}</b><span>${esc(n.texto)}</span>`;
+  d.querySelector(".x").onclick = () => d.remove();
+  box.prepend(d);
+  while (box.children.length > 4) box.lastChild.remove();
+  setTimeout(() => d.remove(), n.dur);
 }
-let turnos = [], pTest = 0, pruebaPre = 0, tP;
-const SONIDOS = {  // [archivos, segundos máx, fallback sintetizado]
-  sube: [["click-nice.mp3", "lets-go-meme_m93gdas.mp3", "levelupminecraft.mp3", "zelda-item.mp3"], 2.5, () => sonMoneda()],
-  dano: [["steve-old-hurt-sound_3cQdSVW.mp3", "roblox-death-sound_ytkBL7X.mp3"], 2, () => sonDano()],
-  peligro: [["creeper-explosion.mp3", "oh-my-god-meme.mp3", "undertakers-bell_2UwFCIe.mp3"], 3, () => sonDano()],
-  muerte: [["gta-v-death-sound-effect-102.mp3", "lego-yoda-death-sound-effect.mp3", "call-of-duty-zombies-teddy-bear-laugh.mp3"], 4, () => sonCanon()],
-  revive: [["ultra-instinct-theme-official-version-audiotrimmer.mp3", "huss-huss-huss-phonk.mp3"], 4.5, () => sonFanfarria()],
-  sirena: [["death-star-siren-lc.mp3"], 5, () => { sirenaSynth(true); setTimeout(() => sirenaSynth(false), 5000); }],
-  purga: [["purge_siren.mp3"], 7, () => sonCanon()],
-  preaviso: [["gta-6-ringtone.mp3"], 4, () => sonMoneda()],
-};
-const act = {};
-function parar(cat) {
-  const x = act[cat]; if (!x) return;
-  clearTimeout(x.t); clearInterval(x.i); x.a.pause(); delete act[cat];
+function notificar(n) {
+  registrar(n);
+  const c = cfg.c[n.cat];
+  n.silent = !c.s; n.toast = c.t; n.seq = seq++;
+  if (n.p <= 2 && actual?.p === 4) { parar(actual.snd); actual = null; }  // Ultra/Muerte cortan ruido menor
+  if (n.p === 4) {
+    if (actual?.p <= 2 || cola.some(x => x.p <= 2)) n.silent = true;   // P4 en silencio si hay P1/P2
+    const g = cola.find(x => x.p === 4 && x.cat === n.cat && x.snd === n.snd);
+    if (g) { g.n = (g.n || 1) + 1; g.texto = n.texto; return; }          // se agrupan
+  }
+  cola.push(n);
+  clearTimeout(pt); pt = setTimeout(pump, 150);  // junta los eventos de una misma ronda y los ordena
 }
-function sonar(cat) {
-  if (!audio) return;
-  const [files, max, fb] = SONIDOS[cat];
-  parar(cat);  // no se empalman clips de la misma categoría
-  const a = new Audio("/sounds/" + files[cat === "revive" && Math.random() < .7 ? 0 : rnd(files.length)]), x = act[cat] = { a };
-  let fallo = false;
-  const falla = () => { if (fallo || act[cat] !== x) return; fallo = true; parar(cat); fb(); };
-  a.onerror = falla;
-  a.play().catch(e => e.name !== "NotAllowedError" && falla());
-  x.t = setTimeout(() => {  // fade-out de los últimos 0.4 s
-    x.i = setInterval(() => { a.volume = Math.max(0, a.volume - .125); if (!a.volume) parar(cat); }, 50);
-  }, (max - .4) * 1000);
+function pump() {
+  while (!actual && cola.length) {
+    cola.sort((a, b) => a.p - b.p || a.seq - b.seq);
+    const n = cola.shift();
+    if (n.toast) toast(n);
+    if (!n.silent && audio && !cfg.mute) { actual = n; sonar(n.snd, n.max, n.fade ?? .4, () => { actual = null; pump(); }); return; }
+  }
 }
-function sirena(on) { if (on) sonar("sirena"); else { parar("sirena"); sirenaSynth(false); } }
-const badge = n => n > 3 ? '<span class="bd ok">♥ CON VIDA</span>' : n >= 1 ? '<span class="bd poca">⚠ POCA VIDA</span>' : '<span class="bd sin">💀 SIN VIDA</span>';
+const limpiar = () => { cola = []; actual = null; Object.keys(act).forEach(parar); $("toasts").innerHTML = ""; };
 
 function reaccionar(evs, forzar) {
-  const f = evs.filter(c => forzar || favs.has(c.nrc));
-  const muertos = f.filter(c => c.murio), vivos = f.filter(c => c.reabierto);
-  if (muertos.length) juegos(muertos);
-  if (vivos.length) {
-    vivos.forEach(c => flash[c.nrc] = Date.now() + 30000);
-    aviso("ULTRA INSTINTO · REVIVIÓ: " + vivos.map(c => `${c.clave} ${c.seccion} NRC ${c.nrc} (${c.disponible})`).join(", "));
-    pintar(); setTimeout(pintar, 30500);
+  let ultra = false;
+  for (const c of evs) {
+    if (!forzar && !favs.has(c.nrc)) continue;
+    const id = `${c.clave} ${c.seccion} · NRC ${c.nrc}`, cupo = `${c.disponible}/${c.cupo_total}`;
+    if (c.reabierto) {
+      ultra = true; flash[c.nrc] = Date.now() + 30000;
+      notificar({ p: 1, cat: "ultra", snd: "revive", max: 2.2, fade: .3, clase: "ultra", dur: 4500, titulo: "ULTRA INSTINTO · REVIVIÓ", texto: `${id} · ${cupo} · ${c.profesor}` });
+    } else if (c.murio) {
+      notificar({ p: 2, cat: "muerte", snd: "muerte", max: 2.8, clase: "muerte", dur: 5000, titulo: "CAÍDO EN COMBATE · TRIBUTO ELIMINADO", texto: `${c.materia} · Sec ${c.seccion} · ${c.profesor} · NRC ${c.nrc}` });
+    } else if (c.delta < 0) {
+      const pel = c.disponible <= 3 || c.delta <= -4;
+      notificar({ p: 4, cat: "peligro", snd: pel ? "peligro" : "dano", max: pel ? 2 : 1.5, clase: pel ? "peligro" : "dano", dur: 3500, titulo: pel ? "⚠ POCA VIDA" : "Daño", texto: `${id} · ${c.delta} → ${cupo}` });
+    } else if (c.delta > 0) {
+      notificar({ p: 4, cat: "suma", snd: "sube", max: 1.5, clase: "suma", dur: 3500, titulo: "▲ CUPO LIBERADO", texto: `${id} · +${c.delta} → ${cupo}` });
+    }
   }
-  const bajas = f.filter(c => c.delta < 0 && !c.murio);
-  const cats = [muertos.length && "muerte", vivos.length && "revive",
-    bajas.some(c => c.disponible <= 3 || c.delta <= -4) && "peligro",
-    bajas.some(c => c.disponible > 3 && c.delta > -4) && "dano",
-    f.some(c => c.delta > 0 && !c.reabierto) && "sube"].filter(Boolean).slice(0, 2);
-  cats.forEach((c, i) => setTimeout(() => sonar(c), i * 1500));
+  if (ultra) { pintar(); setTimeout(pintar, 30500); }
 }
 
 // --- La Purga: turnos de registro (hora local del navegador) ---
-const disp = new Set(), hoy = () => new Date().toLocaleDateString("sv");
+const nombres = t => t.nombres.join(" · "), hoy = () => new Date().toLocaleDateString("sv"), disp = new Set();
 const ya = k => { try { return disp.has(k) || localStorage.getItem(k) === "1"; } catch { return disp.has(k); } };
 const marcar = k => { disp.add(k); try { localStorage.setItem(k, "1"); } catch {} };
 const msHasta = t => { const [h, m] = t.hora.split(":").map(Number), d = new Date(); d.setHours(h, m, 0, 0); return d - Date.now(); };
-const nombres = t => t.nombres.join(" · ");
-const cerrarP = () => { clearTimeout(tP); $("purga").hidden = true; parar("purga"); };
-$("purga").onclick = cerrarP;
-function purga(t) {
-  $("purga").innerHTML = `<small>TRANSMISIÓN DE EMERGENCIA · ALERTA DE REGISTRO</small><h2>INICIA LA PURGA DE REGISTRO</h2><h3>ES TURNO DE AGENDAR:</h3><div class="nombres">${esc(nombres(t).toUpperCase())}</div><div class="hora">${esc(t.hora)}</div><small>✕ Clic para cerrar y silenciar</small>`;
-  $("purga").hidden = false; sonar("purga"); clearTimeout(tP); tP = setTimeout(cerrarP, 12000);
-}
-function probarPurga() { const l = turnos.length ? turnos : [{ hora: "12:00", nombres: ["Nombre Demo"] }]; purga(l[pTest++ % l.length]); }
-function probarPre() {
-  const t = turnos[0] ?? { nombres: ["Nombre Demo"] };
-  $("preaviso").textContent = `¡PREPÁRENSE! En 5 min agendan: ${nombres(t)}`; $("preaviso").hidden = false;
-  pruebaPre = Date.now() + 8000; sonar("preaviso");
+const purga = t => notificar({ p: 3, cat: "agenda", snd: "purga", max: 4, clase: "agenda", dur: 8000, titulo: `INICIA LA PURGA DE REGISTRO · ${t.hora}`, texto: "ES TURNO DE AGENDAR: " + nombres(t).toUpperCase() });
+const preaviso = (t, min) => notificar({ p: 3, cat: "agenda", snd: "preaviso", max: 2.5, clase: "pre", dur: 8000, titulo: `¡PREPÁRENSE! En ${min} min agendan`, texto: nombres(t) });
+const DEMOT = { hora: "12:00", nombres: ["Nombre Demo"] };
+function probarPurga() { const l = turnos.length ? turnos : [DEMOT]; purga(l[pTest++ % l.length]); }
+function probarPre() { preaviso(turnos[0] ?? DEMOT, 5); }
+function rafaga() {  // se dispara en desorden; debe salir Ultra, Muerte y al final Purga
+  const s = secciones.find(x => favs.has(x.nrc)) ?? secciones[0] ?? { nrc: "000000", clave: "IL359", seccion: "D03", materia: "Compiladores", profesor: "DEMO, ANA", cupo_total: 35 };
+  const b = { nrc: s.nrc, clave: s.clave, seccion: s.seccion, materia: s.materia, profesor: s.profesor, cupo_total: s.cupo_total };
+  purga(turnos[0] ?? DEMOT);
+  reaccionar([{ ...b, delta: -1, disponible: 0, murio: true }], true);
+  reaccionar([{ ...b, delta: 2, disponible: 2, reabierto: true }], true);
 }
 setInterval(() => {
-  const prox = turnos.map(t => ({ t, ms: msHasta(t) })).filter(x => x.ms > 0).sort((a, b) => a.ms - b.ms);
-  const s = prox[0];
+  const s = turnos.map(t => ({ t, ms: msHasta(t) })).filter(x => x.ms > 0).sort((a, b) => a.ms - b.ms)[0];
   $("purgacont").textContent = s ? `Siguiente Purga: ${s.t.hora} · ${nombres(s.t)} (en ${s.ms >= 60000 ? Math.ceil(s.ms / 60000) + "m" : Math.ceil(s.ms / 1000) + "s"})` : "";
-  if (s && s.ms <= 300000) {
-    $("preaviso").textContent = `¡PREPÁRENSE! En ${Math.ceil(s.ms / 60000)} min agendan: ${nombres(s.t)}`; $("preaviso").hidden = false;
-    const k = `pre:${hoy()}:${s.t.hora}`;
-    if (audio && !ya(k)) { marcar(k); sonar("preaviso"); }
-  } else if (Date.now() > pruebaPre) $("preaviso").hidden = true;
   for (const t of turnos) {
-    const ms = msHasta(t), k = `purga:${hoy()}:${t.hora}`;
-    if (ms <= 0 && ms > -60000 && !ya(k)) { marcar(k); purga(t); }  // una sola vez por turno al día
+    const ms = msHasta(t), k = `${hoy()}:${t.hora}`;
+    if (ms > 0 && ms <= 300000 && !ya("pre:" + k)) { marcar("pre:" + k); preaviso(t, Math.ceil(ms / 60000)); }
+    if (ms <= 0 && ms > -60000 && !ya("purga:" + k)) { marcar("purga:" + k); purga(t); }  // una vez por turno al día
   }
 }, 1000);
+
+const badge = n => n > 3 ? '<span class="bd ok">♥ CON VIDA</span>' : n >= 1 ? '<span class="bd poca">⚠ POCA VIDA</span>' : '<span class="bd sin">💀 SIN VIDA</span>';
+
+// --- Panel, volumen y candado ---
+function pintarPanel() {
+  $("panel").innerHTML = `<button id="cerrarp" style="float:right">✕</button><h3>Administrador de Notificaciones</h3>
+  <button id="mute" aria-pressed="${cfg.mute}">${cfg.mute ? "🔇 Solo visual (activo)" : "🔊 Solo visual (Silenciar todo)"}</button>
+  <p><label>Volumen <b id="volv">${Math.round(cfg.vol * 100)}%</b><br><input id="vol" type="range" min="0" max="100" value="${Math.round(cfg.vol * 100)}"></label></p>
+  <div class="fila"><span></span><small>🔊</small><small>🖼</small></div>
+  ${CATS.map(([k, n]) => `<div class="fila"><span>${n}</span>
+    <input type="checkbox" data-k="${k}" data-w="s" ${cfg.c[k].s ? "checked" : ""} aria-label="Sonido: ${n}">
+    <input type="checkbox" data-k="${k}" data-w="t" ${cfg.c[k].t ? "checked" : ""} aria-label="Aviso: ${n}"></div>`).join("")}
+  <h3>Bitácora (últimas 20)</h3>${bit.map(b => `<div class="bit">${esc(b.h)} · ${b.p ? "P" + b.p : "SYS"} · ${esc(b.t)} · ${esc(b.x)}</div>`).join("") || "<small>Sin eventos todavía</small>"}`;
+}
+$("panel").onclick = e => {
+  if (e.target.id === "cerrarp") $("panel").hidden = true;
+  if (e.target.id === "mute") { cfg.mute = !cfg.mute; if (cfg.mute) { Object.keys(act).forEach(parar); sirenaSynth(false); } guardar(); pintarPanel(); }
+};
+$("panel").oninput = e => {
+  if (e.target.id !== "vol") return;
+  cfg.vol = e.target.value / 100; $("volv").textContent = e.target.value + "%"; if (mg) mg.gain.value = cfg.vol; guardar();
+};
+$("panel").onchange = e => { const d = e.target.dataset; if (d.k) { cfg.c[d.k][d.w] = e.target.checked; guardar(); } };
+$("btnnot").onclick = () => { $("panel").hidden = !$("panel").hidden; if (!$("panel").hidden) { nuevas = 0; cuenta(); pintarPanel(); } };
+document.body.classList.add("bloq");
+$("lock").onclick = () => {
+  bloqueado = !bloqueado; document.body.classList.toggle("bloq", bloqueado);
+  $("lock").setAttribute("aria-pressed", bloqueado); $("lock").textContent = bloqueado ? "🔒 Watchlist bloqueada" : "🔓 Editar";
+};
 
 function demo(t) {
   const s = secciones.find(x => favs.has(x.nrc)) ?? secciones[0] ??
@@ -272,7 +362,7 @@ function demo(t) {
 $("btnp").onclick = () => $("pruebas").hidden = !$("pruebas").hidden;
 $("pruebas").onclick = e => {
   const t = e.target.dataset.t;
-  if (t === "ds") alertaRoja(!rojo, "Prueba manual de alarma"); else if (t === "sim") simulacro(); else if (t === "purga") probarPurga(); else if (t === "pre") probarPre(); else if (t) demo(t);
+  if (t === "ds") alertaRoja(!rojo, "Prueba manual de alarma"); else if (t === "sim") simulacro(); else if (t === "purga") probarPurga(); else if (t === "pre") probarPre(); else if (t === "rafaga") rafaga(); else if (t) demo(t);
 };
 function chips(cs) {
   $("cats").innerHTML = cs.map(c => `<button class="cat" data-c="${esc(c)}" aria-pressed="${!catsOff.has(c)}">${esc(c)}</button>`).join("");
@@ -395,7 +485,7 @@ function simTick() {
 async function simulacro() {
   if (simT) {  // salir: nada simulado llegó al backend ni a SQLite
     clearInterval(simT); simT = null; simSec = []; simRec = []; flash = {}; previos = {}; claveTicker = "";
-    cerrarJ(); $("aviso").hidden = true; $("btnsim").textContent = "Simulacro Registro (OFF)";
+    limpiar(); $("btnsim").textContent = "Simulacro Registro (OFF)";
     try { recibir({ ...(await (await fetch("/api/snapshot")).json()), cambios: [], tipo: "update" }); } catch {}
     return;
   }
@@ -422,6 +512,7 @@ async function conectar() {
 $("filas").onclick = async e => {
   const nrc = e.target.dataset.nrc;
   if (!nrc) return;
+  if (bloqueado) return toast({ clase: "pre", titulo: "Watchlist bloqueada", texto: "Toca 🔒 para editar favoritos", dur: 2500 });
   const quitar = favs.has(nrc);
   const r = await fetch(`/api/watchlist/${encodeURIComponent(nrc)}`, { method: quitar ? "DELETE" : "PUT" });
   if (r.ok) { quitar ? favs.delete(nrc) : favs.add(nrc); pintar(); }
